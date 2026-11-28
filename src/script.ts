@@ -38,55 +38,17 @@ document.querySelectorAll<HTMLAnchorElement>("a[data-audience]").forEach(link =>
 }));
 if (year) year.textContent = String(new Date().getFullYear());
 
-// Send each submission exactly once, then block resubmits for a cooldown.
-const COOLDOWN_MINUTES=0.1
-const COOLDOWN_MS = COOLDOWN_MINUTES * 60 * 1000;
-const LAST_SENT_KEY = "contactLastSent";
-// Storage can be blocked (privacy modes, sandboxed frames). The cooldown is
-// best-effort and must never stop the form handler from being registered.
-const readLastSent = (): number => {
-  try {
-    return Number(localStorage.getItem(LAST_SENT_KEY) ?? 0);
-  } catch {
-    return 0;
-  }
-};
-const writeLastSent = (value: number) => {
-  try {
-    localStorage.setItem(LAST_SENT_KEY, String(value));
-  } catch {
-    // Ignore: sending still works without a local cooldown.
-  }
-};
-const cooldownLeft = (): number => {
-  const elapsed = Date.now() - readLastSent();
-  return elapsed >= COOLDOWN_MS ? 0 : Math.ceil((COOLDOWN_MS - elapsed) / 1000);
-};
-const fmtWait = (s: number) =>
-  s >= 60 ? `${Math.floor(s / 60)} min ${s % 60} s` : `${s} sek`;
-
+// Only block resubmits while a request is in flight. After that the user can
+// send again (for example with edits), without losing the entered values.
 const setBusy = (busy: boolean) => {
   if (submitButton) submitButton.disabled = busy;
   form?.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>("input, select, textarea")
     .forEach(el => { el.disabled = busy; });
 };
 
-const applyCooldown = () => {
-  if (!formStatus || !submitButton) return;
-  const secs = cooldownLeft();
-  if (secs > 0 && submitButton) {
-    submitButton.disabled = true;
-    submitButton.textContent = `Kiri saadetud — uus võimalik ${fmtWait(secs)} pärast`;
-  }
-};
-
-applyCooldown();
-setInterval(applyCooldown, 1000);
-
 form?.addEventListener("submit", async event => {
   event.preventDefault();
   if (!formStatus) return;
-  if (cooldownLeft() > 0) return;
   formStatus.classList.remove("success");
   if (!form.reportValidity()) {
     formStatus.textContent = "Palun täida nõutud väljad ja anna andmete kasutamiseks nõusolek.";
@@ -139,10 +101,8 @@ form?.addEventListener("submit", async event => {
     clearTimeout(timeout);
 
     if (response.ok) {
-      writeLastSent(Date.now());
-      formStatus.textContent = "Kiri on saadetud. Vastame esimesel võimalusel.";
+      formStatus.textContent = "Kiri on saadetud. Vastame esimesel võimalusel. Vajadusel saad teksti muuta ja uuesti saata.";
       formStatus.classList.add("success");
-      form.reset();
     } else {
       const err = (await response.json().catch(() => ({}))) as { error?: string };
       const messages: Record<number, string> = {
@@ -160,6 +120,5 @@ form?.addEventListener("submit", async event => {
   } finally {
     resetTurnstile();
     setBusy(false);
-    applyCooldown();
   }
 });
