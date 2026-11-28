@@ -572,6 +572,9 @@ form {
 .consent a {
 	color: var(--green);
 }
+.cf-turnstile {
+	margin: 2px 0 12px;
+}
 #form-status {
 	font-size: 10px;
 	min-height: 16px;
