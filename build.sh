@@ -16,9 +16,6 @@ bun build "$SRC/styles.css" --outfile="$DIST/styles.css" --minify
 
 # Static assets
 cp -R "$SRC/assets/." "$DIST/assets/"
-if [ -f "$SRC/CNAME" ]; then
-  cp "$SRC/CNAME" "$DIST/CNAME"
-fi
 
 # HTML -> minified HTML
 for page in "$SRC"/*.html; do

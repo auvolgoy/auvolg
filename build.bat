@@ -28,7 +28,6 @@ if errorlevel 1 exit /b 1
 
 echo Copying assets...
 xcopy /e /i /y "src\assets" "dist\assets" >nul
-if exist "src\CNAME" copy /y "src\CNAME" "dist\CNAME" >nul
 
 echo Minifying HTML...
 for %%F in (src\*.html) do (
