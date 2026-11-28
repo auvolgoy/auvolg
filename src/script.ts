@@ -8,6 +8,9 @@ const audience = document.querySelector<HTMLSelectElement>("#audience");
 const year = document.querySelector<HTMLElement>("#year");
 const submitButton = form?.querySelector<HTMLButtonElement>("button[type=submit]");
 
+// Public OCI API Gateway endpoint in front of the email relay function.
+const CONTACT_ENDPOINT = "https://ia6lsxsa6a3g6i5tckb3t7t7mi.apigateway.eu-stockholm-1.oci.customer-oci.com/contact";
+
 // Turnstile adds a hidden `cf-turnstile-response` input to the form. Tokens are
 // single-use and expire after five minutes, so reset the widget after each try.
 type TurnstileApi = { reset: () => void };
@@ -124,7 +127,7 @@ form?.addEventListener("submit", async event => {
     // Abort if the relay hangs; nginx/mailer timeouts complement this.
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 35_000);
-    const response = await fetch("/api/contact", {
+    const response = await fetch(CONTACT_ENDPOINT, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
