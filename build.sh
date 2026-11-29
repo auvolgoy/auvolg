@@ -16,6 +16,7 @@ bun build "$SRC/styles.css" --outfile="$DIST/styles.css" --minify
 
 # Static assets
 cp -R "$SRC/assets/." "$DIST/assets/"
+cp "$SRC/favicon.ico" "$DIST/favicon.ico"
 
 # HTML -> minified HTML
 for page in "$SRC"/*.html; do

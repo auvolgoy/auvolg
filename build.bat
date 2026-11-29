@@ -28,6 +28,8 @@ if errorlevel 1 exit /b 1
 
 echo Copying assets...
 xcopy /e /i /y "src\assets" "dist\assets" >nul
+copy /y "src\favicon.ico" "dist\favicon.ico" >nul
+if errorlevel 1 exit /b 1
 
 echo Minifying HTML...
 for %%F in (src\*.html) do (
